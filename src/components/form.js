@@ -21,6 +21,8 @@ const STYLES = `
 }
 `;
 
+const DANGEROUS_FIELD_NAMES = new Set(['__proto__', 'constructor', 'prototype']);
+
 /**
  * Declarative form wrapper custom element (`<djong-form>`) providing HTML5/schema
  * validation, inline error rendering, accessible status announcements, and optional RPC submission.
@@ -101,7 +103,7 @@ export class DjongForm extends BaseElement {
     const fields = this._getFieldElements();
     for (const el of fields) {
       const name = el.getAttribute('name');
-      if (!name) continue;
+      if (!name || DANGEROUS_FIELD_NAMES.has(name)) continue;
       if (el.type === 'checkbox') {
         values[name] = Boolean(el.checked);
       } else if (el.type === 'radio') {
@@ -124,7 +126,7 @@ export class DjongForm extends BaseElement {
     const fields = this._getFieldElements();
     for (const el of fields) {
       const name = el.getAttribute('name');
-      if (!name) continue;
+      if (!name || DANGEROUS_FIELD_NAMES.has(name)) continue;
       const rules = {};
       if (el.hasAttribute('required')) rules.required = el.dataset.requiredMessage || true;
       if (el.hasAttribute('minlength')) rules.minLength = Number(el.getAttribute('minlength'));
@@ -204,7 +206,13 @@ export class DjongForm extends BaseElement {
       return { ok: true, values: result.values };
     }
 
-    const endpoint = rpcAttr.startsWith('/') ? rpcAttr : `/__djong/rpc/${rpcAttr}`;
+    const trimmedRpc = rpcAttr.trim();
+    if (/^\/\//.test(trimmedRpc) || /^\/\\/.test(trimmedRpc) || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmedRpc)) {
+      const message = 'Invalid RPC endpoint: external or protocol-relative URLs are not allowed.';
+      this._setStatus(message, 'error');
+      return { ok: false, error: message };
+    }
+    const endpoint = trimmedRpc.startsWith('/') ? trimmedRpc : `/__djong/rpc/${trimmedRpc}`;
     this._submitting = true;
     this.setAttribute('aria-busy', 'true');
 
@@ -303,7 +311,8 @@ export class DjongForm extends BaseElement {
         el.removeAttribute('aria-invalid');
       }
 
-      const errorSlot = this.querySelector(`[data-error-for="${name}"]`);
+      const safeName = String(name || '').replace(/["\\]/g, '\\$&');
+      const errorSlot = this.querySelector(`[data-error-for="${safeName}"]`);
       if (errorSlot) {
         errorSlot.textContent = messages[0] || '';
         errorSlot.hidden = messages.length === 0;

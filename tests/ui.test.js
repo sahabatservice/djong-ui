@@ -216,4 +216,14 @@ describe('theme CSS generation and focus trap SSR safety', () => {
     trap.deactivate();
     assert.equal(trap.isActive(), false);
   });
+
+  it('sanitizes CSS token keys/values against style breakout injection', () => {
+    const css = createThemeCss({
+      accent: 'red; } </style><script>alert(1)</script>',
+      'bad;key': '#fff',
+    });
+    assert.ok(!css.includes('</style>'));
+    assert.ok(!css.includes('<script>'));
+    assert.ok(!css.includes('bad;key'));
+  });
 });

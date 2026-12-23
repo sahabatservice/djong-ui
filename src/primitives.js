@@ -439,18 +439,21 @@ export function validateFields(values = {}, schema = {}) {
  * @returns {string}
  */
 export function createThemeCss(tokens = DEFAULT_LIGHT_TOKENS, options = {}) {
-  const selector = options.selector || ':root';
-  const prefix = options.prefix || 'djong';
+  const selector = String(options.selector || ':root').replace(/[{}<>]/g, '');
+  const prefix = String(options.prefix || 'djong').replace(/[^a-zA-Z0-9_-]/g, '');
   const entries = Object.entries(tokens || {});
   if (entries.length === 0) return '';
 
   const declarations = entries
+    .filter(([key]) => typeof key === 'string' && /^[-a-zA-Z0-9_]+$/.test(key))
     .map(([key, value]) => {
       const cleanKey = key.startsWith('--') ? key : `--${prefix}-${key}`;
-      return `  ${cleanKey}: ${value};`;
+      const cleanVal = String(value ?? '').replace(/[;{}<>]/g, '');
+      return `  ${cleanKey}: ${cleanVal};`;
     })
     .join('\n');
 
+  if (!declarations) return '';
   return `${selector} {\n${declarations}\n}`;
 }
 

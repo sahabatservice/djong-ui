@@ -1,0 +1,65 @@
+{
+  "name": "@djong/ui",
+  "version": "0.1.0",
+  "description": "Zero-dependency, accessible, SSR-safe Web Components UI library and headless primitives for Djong and standard web apps.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./primitives": {
+      "types": "./types/index.d.ts",
+      "import": "./src/primitives.js"
+    },
+    "./components/dialog": "./src/components/dialog.js",
+    "./components/drawer": "./src/components/drawer.js",
+    "./components/tabs": "./src/components/tabs.js",
+    "./components/toast": "./src/components/toast.js",
+    "./components/command": "./src/components/command.js",
+    "./components/table": "./src/components/table.js",
+    "./components/combobox": "./src/components/combobox.js",
+    "./components/form": "./src/components/form.js"
+  },
+  "files": [
+    "src",
+    "types",
+    "examples",
+    "README.md",
+    "README.id.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "ui",
+    "zero-dependency",
+    "headless-ui",
+    "accessible",
+    "aria",
+    "design-system",
+    "djong"
+  ],
+  "author": "sahabatservice <sahabatservice@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sahabatservice/djong-ui.git"
+  },
+  "homepage": "https://github.com/sahabatservice/djong-ui#readme",
+  "bugs": {
+    "url": "https://github.com/sahabatservice/djong-ui/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@djong/ui - Interactive Component Showcase</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 80px;
+      background: var(--djong-bg, #ffffff);
+      color: var(--djong-fg, #0f172a);
+      font-family: var(--djong-font-sans, system-ui, -apple-system, sans-serif);
+      line-height: 1.5;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--djong-border, #cbd5e1);
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--djong-fg-muted, #475569);
+      font-size: 0.9rem;
+    }
+    section {
+      margin-bottom: 32px;
+      padding: 20px;
+      border: 1px solid var(--djong-border, #cbd5e1);
+      border-radius: var(--djong-radius, 8px);
+      background: var(--djong-bg-subtle, #f8fafc);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button.btn {
+      appearance: none;
+      border: 1px solid var(--djong-border, #cbd5e1);
+      background: var(--djong-bg, #ffffff);
+      color: var(--djong-fg, #0f172a);
+      border-radius: var(--djong-radius-sm, 5px);
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    button.btn:hover {
+      background: var(--djong-bg-muted, #f1f5f9);
+    }
+    button.btn-primary {
+      background: var(--djong-accent, #0f172a);
+      color: var(--djong-accent-fg, #ffffff);
+      border-color: var(--djong-accent, #0f172a);
+    }
+    .field {
+      margin-bottom: 14px;
+      max-width: 420px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--djong-border, #cbd5e1);
+      border-radius: var(--djong-radius-sm, 5px);
+      background: var(--djong-bg, #ffffff);
+      color: var(--djong-fg, #0f172a);
+      font: inherit;
+      font-size: 0.875rem;
+    }
+    .field input[aria-invalid="true"] {
+      border-color: var(--djong-danger, #dc2626);
+    }
+    .error-msg {
+      color: var(--djong-danger, #dc2626);
+      font-size: 0.78rem;
+      margin-top: 4px;
+    }
+    code {
+      font-family: var(--djong-font-mono, monospace);
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>@djong/ui Showcase</h1>
+        <p class="subtitle">Zero-dependency Web Components library. Press <code>Ctrl+K</code> or <code>Cmd+K</code> to open the command palette.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="btn-theme">Toggle Dark Mode</button>
+        <button type="button" class="btn btn-primary" id="btn-cmd">Command Palette</button>
+      </div>
+    </header>
+
+    <section>
+      <h2>1. Dialog, Drawer, and Toast</h2>
+      <div class="row">
+        <button type="button" class="btn" id="btn-dialog">Open Dialog</button>
+        <button type="button" class="btn" id="btn-drawer-right">Right Drawer</button>
+        <button type="button" class="btn" id="btn-drawer-left">Left Drawer</button>
+        <button type="button" class="btn" id="btn-drawer-bottom">Bottom Drawer</button>
+        <button type="button" class="btn" id="btn-toast-success">Success Toast</button>
+        <button type="button" class="btn" id="btn-toast-error">Error Toast</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Tabs (ARIA Roving Tabindex)</h2>
+      <djong-tabs value="overview">
+        <button slot="tab" data-tab="overview">Overview</button>
+        <button slot="tab" data-tab="tokens">Design Tokens</button>
+        <button slot="tab" data-tab="ssr">SSR Safety</button>
+
+        <div slot="panel" data-panel="overview">
+          Standard custom elements with Shadow DOM encapsulation and zero runtime dependencies.
+        </div>
+        <div slot="panel" data-panel="tokens">
+          All surfaces, borders, text, and focus rings read CSS custom properties prefixed with <code>--djong-*</code>.
+        </div>
+        <div slot="panel" data-panel="ssr">
+          Every module guards <code>HTMLElement</code> and <code>customElements</code> so imports succeed in Node.js.
+        </div>
+      </djong-tabs>
+    </section>
+
+    <section>
+      <h2>3. Combobox (Searchable Select)</h2>
+      <div class="row">
+        <djong-combobox id="demo-combobox" label="Target Runtime" placeholder="Search runtimes..." value="node22">
+          <option value="node20">Node.js 20 LTS</option>
+          <option value="node22">Node.js 22 LTS</option>
+          <option value="node24">Node.js 24 Current</option>
+          <option value="deno">Deno 2</option>
+          <option value="bun">Bun 1</option>
+        </djong-combobox>
+        <span id="combobox-output">Selected: node22</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Data Table (Sort, Filter, Paginate, CSV Export)</h2>
+      <djong-table id="demo-table" page-size="4" caption="Package Benchmarks"></djong-table>
+    </section>
+
+    <section>
+      <h2>5. Declarative Form Validation</h2>
+      <djong-form id="demo-form">
+        <form>
+          <div class="field">
+            <label for="f-name">Project Name</label>
+            <input id="f-name" name="name" type="text" required minlength="3" placeholder="djong-app" />
+            <div class="error-msg" data-error-for="name" hidden></div>
+          </div>
+          <div class="field">
+            <label for="f-email">Maintainer Email</label>
+            <input id="f-email" name="email" type="email" required placeholder="dev@example.com" />
+            <div class="error-msg" data-error-for="email" hidden></div>
+          </div>
+          <div class="field">
+            <label for="f-url">Repository URL</label>
+            <input id="f-url" name="repo" type="url" placeholder="https://github.com/sahabatservice/djong-ui" />
+            <div class="error-msg" data-error-for="repo" hidden></div>
+          </div>
+          <div class="row">
+            <button type="submit" class="btn btn-primary">Validate and Submit</button>
+            <button type="button" class="btn" id="btn-form-reset">Reset</button>
+          </div>
+        </form>
+      </djong-form>
+    </section>
+  </div>
+
+  <djong-dialog id="demo-dialog" label="Confirm Deployment">
+    <p>Deploy version <code>0.1.0</code> to production? This action can be rolled back at any time.</p>
+    <div slot="footer">
+      <button type="button" class="btn" id="btn-dialog-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="btn-dialog-confirm">Confirm</button>
+    </div>
+  </djong-dialog>
+
+  <djong-drawer id="demo-drawer" label="Inspector Panel" placement="right">
+    <p>Slide-over drawer supporting <code>left</code>, <code>right</code>, and <code>bottom</code> placements with focus trapping and Escape dismissal.</p>
+    <div slot="footer">
+      <button type="button" class="btn" id="btn-drawer-close">Close</button>
+    </div>
+  </djong-drawer>
+
+  <djong-command id="demo-command" placeholder="Search commands..."></djong-command>
+
+  <script type="module">
+    import { registerAll, theme, toast } from '../src/index.js';
+
+    registerAll();
+    let currentTheme = 'light';
+    theme(currentTheme);
+
+    document.getElementById('btn-theme').addEventListener('click', (e) => {
+      currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+      theme(currentTheme);
+      e.target.textContent = currentTheme === 'light' ? 'Toggle Dark Mode' : 'Toggle Light Mode';
+      toast.info(`Switched theme to ${currentTheme}.`, { title: 'Theme updated' });
+    });
+
+    const dialog = document.getElementById('demo-dialog');
+    document.getElementById('btn-dialog').addEventListener('click', () => dialog.showModal());
+    document.getElementById('btn-dialog-cancel').addEventListener('click', () => dialog.close('cancel'));
+    document.getElementById('btn-dialog-confirm').addEventListener('click', () => {
+      dialog.close('confirm');
+      toast.success('Deployment confirmed.', { title: 'Dialog' });
+    });
+
+    const drawer = document.getElementById('demo-drawer');
+    document.getElementById('btn-drawer-right').addEventListener('click', () => { drawer.placement = 'right'; drawer.show(); });
+    document.getElementById('btn-drawer-left').addEventListener('click', () => { drawer.placement = 'left'; drawer.show(); });
+    document.getElementById('btn-drawer-bottom').addEventListener('click', () => { drawer.placement = 'bottom'; drawer.show(); });
+    document.getElementById('btn-drawer-close').addEventListener('click', () => drawer.close());
+
+    document.getElementById('btn-toast-success').addEventListener('click', () => {
+      toast.success('All checks passed.', { title: 'Build Complete' });
+    });
+    document.getElementById('btn-toast-error').addEventListener('click', () => {
+      toast.error('Connection to upstream timed out.', { title: 'Network Error' });
+    });
+
+    const command = document.getElementById('demo-command');
+    command.setItems([
+      { id: 'theme', label: 'Toggle Theme', group: 'Appearance', shortcut: 'T', action: () => document.getElementById('btn-theme').click() },
+      { id: 'dialog', label: 'Open Confirm Dialog', group: 'Components', action: () => dialog.showModal() },
+      { id: 'drawer', label: 'Open Right Drawer', group: 'Components', action: () => { drawer.placement = 'right'; drawer.show(); } },
+      { id: 'csv', label: 'Export Table as CSV', group: 'Data', action: () => document.getElementById('demo-table').exportCsv('djong-table.csv') },
+      { id: 'toast', label: 'Show Info Toast', group: 'Notifications', action: () => toast.info('Triggered from command palette.') }
+    ]);
+    document.getElementById('btn-cmd').addEventListener('click', () => command.show());
+
+    const combobox = document.getElementById('demo-combobox');
+    const comboOut = document.getElementById('combobox-output');
+    combobox.addEventListener('djong-change', (e) => {
+      comboOut.textContent = `Selected: ${e.detail.value}`;
+    });
+
+    const table = document.getElementById('demo-table');
+    table.columns = [
+      { key: 'name', label: 'Component' },
+      { key: 'tag', label: 'Tag Name' },
+      { key: 'deps', label: 'Dependencies' },
+      { key: 'aria', label: 'ARIA Pattern' }
+    ];
+    table.rows = [
+      { name: 'Dialog', tag: '<djong-dialog>', deps: 0, aria: 'Native dialog modal' },
+      { name: 'Drawer', tag: '<djong-drawer>', deps: 0, aria: 'Dialog with focus trap' },
+      { name: 'Tabs', tag: '<djong-tabs>', deps: 0, aria: 'Tablist roving tabindex' },
+      { name: 'Toast', tag: '<djong-toast>', deps: 0, aria: 'ARIA live region' },
+      { name: 'Command', tag: '<djong-command>', deps: 0, aria: 'Combobox listbox' },
+      { name: 'Table', tag: '<djong-table>', deps: 0, aria: 'Sortable grid table' },
+      { name: 'Combobox', tag: '<djong-combobox>', deps: 0, aria: 'Autocomplete listbox' },
+      { name: 'Form', tag: '<djong-form>', deps: 0, aria: 'Inline aria-invalid' }
+    ];
+
+    const form = document.getElementById('demo-form');
+    form.addEventListener('djong-submit', (e) => {
+      toast.success(`Validated payload for "${e.detail.values.name}".`, { title: 'Form Valid' });
+    });
+    document.getElementById('btn-form-reset').addEventListener('click', () => form.reset());
+  </script>
+</body>
+</html>

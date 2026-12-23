@@ -3,6 +3,10 @@
  * Pure ES module logic with zero runtime dependencies and full SSR / Node.js compatibility.
  */
 
+/**
+ * SSR-safe base element class. Resolves to `HTMLElement` in browser environments
+ * and falls back to an empty stub class in Node.js / SSR environments.
+ */
 export const BaseElement = typeof HTMLElement !== 'undefined' ? HTMLElement : class BaseElementStub {};
 
 /**

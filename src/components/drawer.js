@@ -137,10 +137,17 @@ const STYLES = `
 
 const VALID_PLACEMENTS = new Set(['left', 'right', 'bottom']);
 
+/**
+ * Accessible slide-over drawer custom element (`<djong-drawer>`) supporting
+ * `left`, `right`, and `bottom` placements, focus trapping, and backdrop/Escape dismissal.
+ */
 export class DjongDrawer extends BaseElement {
   static tagName = 'djong-drawer';
   static observedAttributes = ['open', 'placement', 'label', 'close-on-backdrop', 'close-on-esc'];
 
+  /**
+   * Initializes the drawer shadow DOM, focus trap, and close/backdrop/keyboard listeners.
+   */
   constructor() {
     super();
     if (typeof HTMLElement === 'undefined') return;
@@ -182,6 +189,10 @@ export class DjongDrawer extends BaseElement {
     this._footerSlot.addEventListener('slotchange', () => this._syncFooter());
   }
 
+  /**
+   * Lifecycle hook invoked when the element is connected to the DOM.
+   * Synchronizes placement, label, footer, and initial open state, and binds the Escape handler.
+   */
   connectedCallback() {
     this._syncPlacement();
     this._syncLabel();
@@ -192,6 +203,10 @@ export class DjongDrawer extends BaseElement {
     }
   }
 
+  /**
+   * Lifecycle hook invoked when the element is removed from the DOM.
+   * Removes the Escape listener and deactivates the focus trap.
+   */
   disconnectedCallback() {
     if (typeof document !== 'undefined') {
       document.removeEventListener('keydown', this._onKeyDown);
@@ -199,6 +214,13 @@ export class DjongDrawer extends BaseElement {
     this._trap?.deactivate();
   }
 
+  /**
+   * Lifecycle hook invoked when an observed attribute changes.
+   *
+   * @param {string} name
+   * @param {string | null} oldValue
+   * @param {string | null} newValue
+   */
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue || !this._panel) return;
     if (name === 'open') {
@@ -210,10 +232,20 @@ export class DjongDrawer extends BaseElement {
     }
   }
 
+  /**
+   * Indicates whether the drawer is currently open.
+   *
+   * @returns {boolean}
+   */
   get open() {
     return this.hasAttribute('open');
   }
 
+  /**
+   * Opens or closes the drawer by toggling the `open` attribute.
+   *
+   * @param {boolean} val
+   */
   set open(val) {
     if (val) {
       this.setAttribute('open', '');
@@ -222,33 +254,58 @@ export class DjongDrawer extends BaseElement {
     }
   }
 
+  /**
+   * Returns the validated drawer placement (`'left'`, `'right'`, or `'bottom'`).
+   *
+   * @returns {'left' | 'right' | 'bottom'}
+   */
   get placement() {
     const raw = this.getAttribute('placement');
     return VALID_PLACEMENTS.has(raw) ? raw : 'right';
   }
 
+  /**
+   * Sets the drawer placement attribute, defaulting invalid values to `'right'`.
+   *
+   * @param {'left' | 'right' | 'bottom'} val
+   */
   set placement(val) {
     this.setAttribute('placement', VALID_PLACEMENTS.has(val) ? val : 'right');
   }
 
+  /**
+   * Opens the drawer.
+   */
   show() {
     this.open = true;
   }
 
+  /**
+   * Closes the drawer.
+   */
   close() {
     this.open = false;
   }
 
+  /**
+   * Toggles the drawer between open and closed states.
+   */
   toggle() {
     this.open = !this.open;
   }
 
+  /**
+   * Applies the current `placement` value to the drawer panel element.
+   */
   _syncPlacement() {
     if (this._panel) {
       this._panel.setAttribute('data-placement', this.placement);
     }
   }
 
+  /**
+   * Applies the `label` attribute as fallback title text when no header slot content is provided.
+   */
   _syncLabel() {
     if (!this._titleSlot) return;
     const label = this.getAttribute('label');
@@ -257,12 +314,21 @@ export class DjongDrawer extends BaseElement {
     }
   }
 
+  /**
+   * Shows or hides the footer container depending on whether the footer slot has assigned nodes.
+   */
   _syncFooter() {
     if (!this._footerEl || !this._footerSlot) return;
     const hasNodes = this._footerSlot.assignedNodes({ flatten: true }).length > 0;
     this._footerEl.style.display = hasNodes ? 'flex' : 'none';
   }
 
+  /**
+   * Updates panel/backdrop attributes, focus trap state, and optionally dispatches `djong-open` or `djong-close`.
+   *
+   * @param {boolean} isOpen
+   * @param {boolean} emit
+   */
   _syncOpenState(isOpen, emit) {
     if (!this._panel || !this._backdrop) return;
     const val = isOpen ? 'true' : 'false';
@@ -283,6 +349,11 @@ export class DjongDrawer extends BaseElement {
     }
   }
 
+  /**
+   * Registers the `DjongDrawer` custom element if not already defined.
+   *
+   * @param {string} [tag=DjongDrawer.tagName]
+   */
   static define(tag = DjongDrawer.tagName) {
     if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
       customElements.define(tag, DjongDrawer);

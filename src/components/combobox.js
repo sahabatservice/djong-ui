@@ -105,10 +105,17 @@ input {
 
 let comboSeq = 0;
 
+/**
+ * Accessible, filterable combobox custom element (`<djong-combobox>`) with
+ * fuzzy search, keyboard navigation, and light DOM `<option>` support.
+ */
 export class DjongCombobox extends BaseElement {
   static tagName = 'djong-combobox';
   static observedAttributes = ['value', 'placeholder', 'label', 'disabled', 'name'];
 
+  /**
+   * Initializes the combobox shadow DOM, ARIA relationships, and input/toggle event listeners.
+   */
   constructor() {
     super();
     if (typeof HTMLElement === 'undefined') return;
@@ -167,6 +174,10 @@ export class DjongCombobox extends BaseElement {
     });
   }
 
+  /**
+   * Lifecycle hook invoked when the element is inserted into the DOM.
+   * Loads light DOM options, syncs attributes/value, and registers outside-click handling.
+   */
   connectedCallback() {
     this._readLightDomOptions();
     this._syncAttributes();
@@ -176,22 +187,40 @@ export class DjongCombobox extends BaseElement {
     }
   }
 
+  /**
+   * Lifecycle hook invoked when the element is removed from the DOM.
+   * Cleans up the document click listener.
+   */
   disconnectedCallback() {
     if (typeof document !== 'undefined') {
       document.removeEventListener('click', this._onDocClick);
     }
   }
 
+  /**
+   * Lifecycle hook invoked when an observed attribute changes.
+   * Synchronizes label, placeholder, disabled state, and displayed input text.
+   */
   attributeChangedCallback() {
     if (!this._input) return;
     this._syncAttributes();
     this._syncInputFromValue();
   }
 
+  /**
+   * Returns the normalized list of combobox options.
+   *
+   * @returns {Array<{ value: string, label: string, disabled: boolean }>}
+   */
   get options() {
     return this._options || [];
   }
 
+  /**
+   * Replaces the combobox options from an array of strings or option objects.
+   *
+   * @param {Array<string | { value?: string, label?: string, disabled?: boolean }>} list
+   */
   set options(list) {
     this._options = Array.isArray(list)
       ? list.map((item) =>
@@ -206,10 +235,20 @@ export class DjongCombobox extends BaseElement {
     }
   }
 
+  /**
+   * Returns the currently selected option value.
+   *
+   * @returns {string}
+   */
   get value() {
     return this.getAttribute('value') || '';
   }
 
+  /**
+   * Sets or clears the `value` attribute on the combobox element.
+   *
+   * @param {string | null | undefined} val
+   */
   set value(val) {
     if (val === null || val === undefined || val === '') {
       this.removeAttribute('value');
@@ -218,10 +257,20 @@ export class DjongCombobox extends BaseElement {
     }
   }
 
+  /**
+   * Indicates whether the combobox is disabled.
+   *
+   * @returns {boolean}
+   */
   get disabled() {
     return this.hasAttribute('disabled');
   }
 
+  /**
+   * Enables or disables the combobox by toggling the `disabled` attribute.
+   *
+   * @param {boolean} val
+   */
   set disabled(val) {
     if (val) {
       this.setAttribute('disabled', '');
@@ -230,6 +279,9 @@ export class DjongCombobox extends BaseElement {
     }
   }
 
+  /**
+   * Opens the options listbox and renders all available options.
+   */
   open() {
     if (this.disabled || !this._listbox) return;
     this._isOpen = true;
@@ -238,6 +290,9 @@ export class DjongCombobox extends BaseElement {
     this._renderOptions('');
   }
 
+  /**
+   * Closes the options listbox and restores the input display text from the selected value.
+   */
   close() {
     if (!this._listbox) return;
     this._isOpen = false;
@@ -247,6 +302,9 @@ export class DjongCombobox extends BaseElement {
     this._syncInputFromValue();
   }
 
+  /**
+   * Populates options from child `<option>` elements in the light DOM when no options are set.
+   */
   _readLightDomOptions() {
     if (this._options.length > 0) return;
     const optionEls = Array.from(this.querySelectorAll('option'));
@@ -258,6 +316,9 @@ export class DjongCombobox extends BaseElement {
     }));
   }
 
+  /**
+   * Synchronizes the label, placeholder, and disabled state from host attributes to shadow DOM controls.
+   */
   _syncAttributes() {
     const label = this.getAttribute('label');
     if (label) {
@@ -271,6 +332,9 @@ export class DjongCombobox extends BaseElement {
     this._toggleBtn.disabled = this.disabled;
   }
 
+  /**
+   * Updates the text input to display the label matching the current `value`.
+   */
   _syncInputFromValue() {
     if (!this._input) return;
     const current = this._options.find((opt) => opt.value === this.value);
@@ -281,6 +345,11 @@ export class DjongCombobox extends BaseElement {
     }
   }
 
+  /**
+   * Filters options using fuzzy matching and renders the listbox items.
+   *
+   * @param {string} query
+   */
   _renderOptions(query) {
     if (!this._listbox || typeof document === 'undefined') return;
     this._filtered = fuzzyFilter(this._options, query, { keys: ['label', 'value'] });
@@ -321,6 +390,9 @@ export class DjongCombobox extends BaseElement {
     this._syncActiveOption();
   }
 
+  /**
+   * Updates the active highlight and `aria-activedescendant` attribute for the current option index.
+   */
   _syncActiveOption() {
     const items = Array.from(this._listbox.querySelectorAll('[role="option"]'));
     items.forEach((el, idx) => {
@@ -332,6 +404,11 @@ export class DjongCombobox extends BaseElement {
     }
   }
 
+  /**
+   * Selects an option, closes the listbox, and dispatches a `djong-change` event.
+   *
+   * @param {{ value: string, label: string, disabled: boolean }} opt
+   */
   _selectOption(opt) {
     this.value = opt.value;
     this._input.value = opt.label;
@@ -345,6 +422,11 @@ export class DjongCombobox extends BaseElement {
     );
   }
 
+  /**
+   * Handles keyboard navigation (`ArrowDown`, `ArrowUp`, `Home`, `End`, `Enter`, `Escape`) on the input.
+   *
+   * @param {KeyboardEvent} event
+   */
   _onKeyDown(event) {
     if (!this._isOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault();
@@ -382,6 +464,11 @@ export class DjongCombobox extends BaseElement {
     }
   }
 
+  /**
+   * Registers the `DjongCombobox` custom element if not already defined.
+   *
+   * @param {string} [tag=DjongCombobox.tagName]
+   */
   static define(tag = DjongCombobox.tagName) {
     if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
       customElements.define(tag, DjongCombobox);

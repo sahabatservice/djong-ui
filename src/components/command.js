@@ -105,10 +105,17 @@ const STYLES = `
 }
 `;
 
+/**
+ * Accessible command palette custom element (`<djong-command>`) with
+ * Cmd/Ctrl+K shortcut support, fuzzy search, grouped commands, and focus trapping.
+ */
 export class DjongCommand extends BaseElement {
   static tagName = 'djong-command';
   static observedAttributes = ['open', 'placeholder', 'shortcut'];
 
+  /**
+   * Initializes the command palette shadow DOM, focus trap, and keyboard/backdrop listeners.
+   */
   constructor() {
     super();
     if (typeof HTMLElement === 'undefined') return;
@@ -169,6 +176,10 @@ export class DjongCommand extends BaseElement {
     this._input.addEventListener('keydown', (event) => this._onInputKeyDown(event));
   }
 
+  /**
+   * Lifecycle hook invoked when the element is connected to the DOM.
+   * Loads inline JSON commands, renders the initial list, and binds global keyboard shortcuts.
+   */
   connectedCallback() {
     this._loadInlineJson();
     this._syncPlaceholder();
@@ -181,6 +192,10 @@ export class DjongCommand extends BaseElement {
     }
   }
 
+  /**
+   * Lifecycle hook invoked when the element is removed from the DOM.
+   * Removes the global keyboard listener and deactivates the focus trap.
+   */
   disconnectedCallback() {
     if (typeof document !== 'undefined') {
       document.removeEventListener('keydown', this._onGlobalKeyDown);
@@ -188,6 +203,13 @@ export class DjongCommand extends BaseElement {
     this._trap?.deactivate();
   }
 
+  /**
+   * Lifecycle hook invoked when an observed attribute changes.
+   *
+   * @param {string} name
+   * @param {string | null} oldValue
+   * @param {string | null} newValue
+   */
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue || !this._backdrop) return;
     if (name === 'open') {
@@ -197,10 +219,20 @@ export class DjongCommand extends BaseElement {
     }
   }
 
+  /**
+   * Indicates whether the command palette is currently open.
+   *
+   * @returns {boolean}
+   */
   get open() {
     return this.hasAttribute('open');
   }
 
+  /**
+   * Opens or closes the command palette by toggling the `open` attribute.
+   *
+   * @param {boolean} val
+   */
   set open(val) {
     if (val) {
       this.setAttribute('open', '');
@@ -209,32 +241,59 @@ export class DjongCommand extends BaseElement {
     }
   }
 
+  /**
+   * Returns the registered list of command items.
+   *
+   * @returns {Array<Record<string, any>>}
+   */
   get items() {
     return this._items || [];
   }
 
+  /**
+   * Replaces the command items displayed in the palette.
+   *
+   * @param {Array<Record<string, any>>} list
+   */
   set items(list) {
     this.setItems(list);
   }
 
+  /**
+   * Sets the command items, resets the active index, and re-renders the list.
+   *
+   * @param {Array<Record<string, any>>} list
+   */
   setItems(list) {
     this._items = Array.isArray(list) ? list.slice() : [];
     this._activeIndex = 0;
     this._renderList();
   }
 
+  /**
+   * Opens the command palette.
+   */
   show() {
     this.open = true;
   }
 
+  /**
+   * Closes the command palette.
+   */
   close() {
     this.open = false;
   }
 
+  /**
+   * Toggles the command palette between open and closed states.
+   */
   toggle() {
     this.open = !this.open;
   }
 
+  /**
+   * Parses command items from a child `<script type="application/json">` tag if no items are set.
+   */
   _loadInlineJson() {
     if (this._items.length > 0) return;
     const script = this.querySelector('script[type="application/json"]');
@@ -249,6 +308,9 @@ export class DjongCommand extends BaseElement {
     }
   }
 
+  /**
+   * Synchronizes the `placeholder` attribute to the search input element.
+   */
   _syncPlaceholder() {
     if (!this._input) return;
     const placeholder = this.getAttribute('placeholder');
@@ -257,6 +319,11 @@ export class DjongCommand extends BaseElement {
     }
   }
 
+  /**
+   * Updates backdrop visibility, focus trap state, and dispatches `djong-open` or `djong-close`.
+   *
+   * @param {boolean} isOpen
+   */
   _syncOpen(isOpen) {
     if (!this._backdrop) return;
     this._backdrop.setAttribute('data-open', isOpen ? 'true' : 'false');
@@ -272,6 +339,9 @@ export class DjongCommand extends BaseElement {
     }
   }
 
+  /**
+   * Filters command items against the current search query and renders grouped results.
+   */
   _renderList() {
     if (!this._list || !this._input || typeof document === 'undefined') return;
     const query = this._input.value;
@@ -334,6 +404,9 @@ export class DjongCommand extends BaseElement {
     this._updateActiveOption();
   }
 
+  /**
+   * Synchronizes `aria-selected`, `aria-activedescendant`, and scroll position for the active item.
+   */
   _updateActiveOption() {
     if (!this._list || !this._input) return;
     const options = Array.from(this._list.querySelectorAll('[role="option"]'));
@@ -349,6 +422,11 @@ export class DjongCommand extends BaseElement {
     }
   }
 
+  /**
+   * Handles arrow key navigation and `Enter` selection within the search input.
+   *
+   * @param {KeyboardEvent} event
+   */
   _onInputKeyDown(event) {
     const count = this._filtered.length;
     if (count === 0) return;
@@ -367,6 +445,12 @@ export class DjongCommand extends BaseElement {
     }
   }
 
+  /**
+   * Closes the palette, invokes the selected item's action callback if present,
+   * and dispatches a `djong-select` event.
+   *
+   * @param {number} index
+   */
   _selectIndex(index) {
     const item = this._filtered[index];
     if (!item) return;
@@ -383,6 +467,11 @@ export class DjongCommand extends BaseElement {
     );
   }
 
+  /**
+   * Registers the `DjongCommand` custom element if not already defined.
+   *
+   * @param {string} [tag=DjongCommand.tagName]
+   */
   static define(tag = DjongCommand.tagName) {
     if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
       customElements.define(tag, DjongCommand);

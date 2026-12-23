@@ -21,10 +21,17 @@ const STYLES = `
 }
 `;
 
+/**
+ * Declarative form wrapper custom element (`<djong-form>`) providing HTML5/schema
+ * validation, inline error rendering, accessible status announcements, and optional RPC submission.
+ */
 export class DjongForm extends BaseElement {
   static tagName = 'djong-form';
   static observedAttributes = ['rpc', 'method'];
 
+  /**
+   * Initializes the form wrapper shadow DOM, status live region, and submit handler.
+   */
   constructor() {
     super();
     if (typeof HTMLElement === 'undefined') return;
@@ -43,6 +50,10 @@ export class DjongForm extends BaseElement {
     this._onSubmit = (event) => this._handleFormSubmit(event);
   }
 
+  /**
+   * Lifecycle hook invoked when the element is connected to the DOM.
+   * Disables native browser validation on the inner `<form>` and attaches the submit listener.
+   */
   connectedCallback() {
     const form = this._getInnerForm();
     if (form) {
@@ -51,6 +62,10 @@ export class DjongForm extends BaseElement {
     }
   }
 
+  /**
+   * Lifecycle hook invoked when the element is removed from the DOM.
+   * Detaches the submit listener from the inner `<form>`.
+   */
   disconnectedCallback() {
     const form = this._getInnerForm();
     if (form) {
@@ -58,14 +73,29 @@ export class DjongForm extends BaseElement {
     }
   }
 
+  /**
+   * Returns the custom validation schema object, or `null` if none is set.
+   *
+   * @returns {Record<string, Record<string, any>> | null}
+   */
   get schema() {
     return this._schema;
   }
 
+  /**
+   * Sets a custom declarative validation schema merged with inferred HTML field rules.
+   *
+   * @param {Record<string, Record<string, any>> | null} value
+   */
   set schema(value) {
     this._schema = value && typeof value === 'object' ? value : null;
   }
 
+  /**
+   * Collects current values from all named form fields inside the element.
+   *
+   * @returns {Record<string, any>}
+   */
   getValues() {
     const values = {};
     const fields = this._getFieldElements();
@@ -84,6 +114,11 @@ export class DjongForm extends BaseElement {
     return values;
   }
 
+  /**
+   * Builds a validation schema from HTML constraint attributes merged with `this.schema`.
+   *
+   * @returns {Record<string, Record<string, any>>}
+   */
   inferSchema() {
     const inferred = {};
     const fields = this._getFieldElements();
@@ -109,6 +144,11 @@ export class DjongForm extends BaseElement {
     return inferred;
   }
 
+  /**
+   * Validates all fields, renders inline error messages, and returns the validation result with values.
+   *
+   * @returns {{ valid: boolean, errors: Record<string, string[]>, values: Record<string, any> }}
+   */
   validate() {
     const values = this.getValues();
     const schema = this.inferSchema();
@@ -117,6 +157,9 @@ export class DjongForm extends BaseElement {
     return { ...result, values };
   }
 
+  /**
+   * Resets the inner native form, clears field errors, and clears the status message.
+   */
   reset() {
     const form = this._getInnerForm();
     if (form && typeof form.reset === 'function') {
@@ -126,6 +169,12 @@ export class DjongForm extends BaseElement {
     this._setStatus('', '');
   }
 
+  /**
+   * Validates the form, dispatches `djong-invalid` or `djong-submit`, and optionally posts
+   * JSON values to the configured `rpc` endpoint.
+   *
+   * @returns {Promise<{ ok: boolean, values?: Record<string, any>, errors?: Record<string, string[]>, status?: number, data?: any, error?: string }>}
+   */
   async submit() {
     const result = this.validate();
     if (!result.valid) {
@@ -208,6 +257,11 @@ export class DjongForm extends BaseElement {
     }
   }
 
+  /**
+   * Intercepts native form submission and delegates to `submit()` unless a request is in flight.
+   *
+   * @param {SubmitEvent} event
+   */
   _handleFormSubmit(event) {
     event.preventDefault();
     if (!this._submitting) {
@@ -215,14 +269,29 @@ export class DjongForm extends BaseElement {
     }
   }
 
+  /**
+   * Returns the first child `<form>` element inside the component, if any.
+   *
+   * @returns {HTMLFormElement | null}
+   */
   _getInnerForm() {
     return this.querySelector('form');
   }
 
+  /**
+   * Queries all named input, select, textarea, and `djong-combobox` elements in the light DOM.
+   *
+   * @returns {HTMLElement[]}
+   */
   _getFieldElements() {
     return Array.from(this.querySelectorAll('input[name], select[name], textarea[name], djong-combobox[name]'));
   }
 
+  /**
+   * Updates `aria-invalid` attributes and `[data-error-for]` error containers for each field.
+   *
+   * @param {Record<string, string[]>} errors
+   */
   _renderFieldErrors(errors) {
     const fields = this._getFieldElements();
     for (const el of fields) {
@@ -242,6 +311,12 @@ export class DjongForm extends BaseElement {
     }
   }
 
+  /**
+   * Updates or hides the shadow DOM status live region.
+   *
+   * @param {string} message
+   * @param {string} state
+   */
   _setStatus(message, state) {
     if (!this._statusEl) return;
     if (!message) {
@@ -255,6 +330,11 @@ export class DjongForm extends BaseElement {
     this._statusEl.hidden = false;
   }
 
+  /**
+   * Registers the `DjongForm` custom element if not already defined.
+   *
+   * @param {string} [tag=DjongForm.tagName]
+   */
   static define(tag = DjongForm.tagName) {
     if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
       customElements.define(tag, DjongForm);

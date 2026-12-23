@@ -85,10 +85,17 @@ dialog::backdrop {
 }
 `;
 
+/**
+ * Accessible dialog custom element (`<djong-dialog>`) backed by the native HTML `<dialog>` element.
+ * Supports modal and non-modal modes, backdrop/Escape dismissal, and header/body/footer slots.
+ */
 export class DjongDialog extends BaseElement {
   static tagName = 'djong-dialog';
   static observedAttributes = ['open', 'label', 'modal', 'close-on-backdrop', 'close-on-esc'];
 
+  /**
+   * Initializes the dialog shadow DOM and binds close, cancel, backdrop, and slot listeners.
+   */
   constructor() {
     super();
     if (typeof HTMLElement === 'undefined') return;
@@ -127,6 +134,10 @@ export class DjongDialog extends BaseElement {
     this._footerSlot.addEventListener('slotchange', () => this._syncFooterVisibility());
   }
 
+  /**
+   * Lifecycle hook invoked when the element is connected to the DOM.
+   * Synchronizes the title label, footer visibility, and initial `open` state.
+   */
   connectedCallback() {
     this._syncLabel();
     this._syncFooterVisibility();
@@ -135,6 +146,13 @@ export class DjongDialog extends BaseElement {
     }
   }
 
+  /**
+   * Lifecycle hook invoked when an observed attribute changes.
+   *
+   * @param {string} name
+   * @param {string | null} oldValue
+   * @param {string | null} newValue
+   */
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue || !this._dialog) return;
     if (name === 'open') {
@@ -148,10 +166,20 @@ export class DjongDialog extends BaseElement {
     }
   }
 
+  /**
+   * Indicates whether the dialog is currently open.
+   *
+   * @returns {boolean}
+   */
   get open() {
     return this.hasAttribute('open');
   }
 
+  /**
+   * Opens or closes the dialog by toggling the `open` attribute.
+   *
+   * @param {boolean} value
+   */
   set open(value) {
     if (value) {
       this.setAttribute('open', '');
@@ -160,6 +188,9 @@ export class DjongDialog extends BaseElement {
     }
   }
 
+  /**
+   * Opens the dialog in non-modal mode and dispatches a `djong-open` event.
+   */
   show() {
     if (!this._dialog) return;
     if (!this._dialog.open) {
@@ -171,6 +202,9 @@ export class DjongDialog extends BaseElement {
     this.dispatchEvent(new CustomEvent('djong-open', { bubbles: true, composed: true }));
   }
 
+  /**
+   * Opens the dialog in modal mode and dispatches a `djong-open` event.
+   */
   showModal() {
     if (!this._dialog) return;
     if (!this._dialog.open) {
@@ -182,6 +216,11 @@ export class DjongDialog extends BaseElement {
     this.dispatchEvent(new CustomEvent('djong-open', { bubbles: true, composed: true }));
   }
 
+  /**
+   * Closes the dialog with an optional return value and dispatches a `djong-close` event.
+   *
+   * @param {string} [returnValue='']
+   */
   close(returnValue = '') {
     if (!this._dialog) return;
     if (this._dialog.open) {
@@ -190,6 +229,9 @@ export class DjongDialog extends BaseElement {
     this._syncClosed(returnValue);
   }
 
+  /**
+   * Opens the underlying native `<dialog>` using `show()` or `showModal()` based on the `modal` attribute.
+   */
   _openNative() {
     if (!this._dialog || this._dialog.open) return;
     if (this.getAttribute('modal') === 'false') {
@@ -200,6 +242,11 @@ export class DjongDialog extends BaseElement {
     this.dispatchEvent(new CustomEvent('djong-open', { bubbles: true, composed: true }));
   }
 
+  /**
+   * Removes the `open` attribute and dispatches a `djong-close` event with the return value.
+   *
+   * @param {string} returnValue
+   */
   _syncClosed(returnValue) {
     if (this.hasAttribute('open')) {
       this.removeAttribute('open');
@@ -213,6 +260,9 @@ export class DjongDialog extends BaseElement {
     );
   }
 
+  /**
+   * Applies the `label` attribute as fallback title text when no header slot content is provided.
+   */
   _syncLabel() {
     if (!this._titleEl) return;
     const slot = this._titleEl.querySelector('slot[name="header"]');
@@ -222,12 +272,20 @@ export class DjongDialog extends BaseElement {
     }
   }
 
+  /**
+   * Shows or hides the footer container depending on whether the footer slot has assigned nodes.
+   */
   _syncFooterVisibility() {
     if (!this._footerEl || !this._footerSlot) return;
     const hasNodes = this._footerSlot.assignedNodes({ flatten: true }).length > 0;
     this._footerEl.style.display = hasNodes ? 'flex' : 'none';
   }
 
+  /**
+   * Registers the `DjongDialog` custom element if not already defined.
+   *
+   * @param {string} [tag=DjongDialog.tagName]
+   */
   static define(tag = DjongDialog.tagName) {
     if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
       customElements.define(tag, DjongDialog);

@@ -130,10 +130,17 @@ tbody tr:hover {
 }
 `;
 
+/**
+ * Accessible data table custom element (`<djong-table>`) with client-side
+ * search filtering, column sorting, pagination, and RFC 4180 CSV export.
+ */
 export class DjongTable extends BaseElement {
   static tagName = 'djong-table';
   static observedAttributes = ['page-size', 'searchable', 'exportable', 'caption'];
 
+  /**
+   * Initializes the table shadow DOM, internal state, and toolbar/pagination listeners.
+   */
   constructor() {
     super();
     if (typeof HTMLElement === 'undefined') return;
@@ -205,21 +212,39 @@ export class DjongTable extends BaseElement {
     });
   }
 
+  /**
+   * Lifecycle hook invoked when the element is connected to the DOM.
+   * Synchronizes toolbar visibility and renders the table.
+   */
   connectedCallback() {
     this._syncToolbar();
     this.render();
   }
 
+  /**
+   * Lifecycle hook invoked when an observed attribute changes.
+   * Updates toolbar controls and re-renders the table.
+   */
   attributeChangedCallback() {
     if (!this._root) return;
     this._syncToolbar();
     this.render();
   }
 
+  /**
+   * Returns the configured column definitions.
+   *
+   * @returns {Array<{ key: string, label?: string, sortable?: boolean }>}
+   */
   get columns() {
     return this._columns || [];
   }
 
+  /**
+   * Sets the table column definitions from column keys or column descriptor objects and re-renders.
+   *
+   * @param {Array<string | { key: string, label?: string, sortable?: boolean }>} cols
+   */
   set columns(cols) {
     this._columns = Array.isArray(cols)
       ? cols.map((c) => (typeof c === 'string' ? { key: c, label: c, sortable: true } : { sortable: true, ...c }))
@@ -227,29 +252,61 @@ export class DjongTable extends BaseElement {
     this.render();
   }
 
+  /**
+   * Returns the raw row data array.
+   *
+   * @returns {Record<string, any>[]}
+   */
   get rows() {
     return this._rows || [];
   }
 
+  /**
+   * Replaces the table row data, resets to page 1, and re-renders.
+   *
+   * @param {Record<string, any>[]} data
+   */
   set rows(data) {
     this._rows = Array.isArray(data) ? data.slice() : [];
     this._page = 1;
     this.render();
   }
 
+  /**
+   * Returns the active page size parsed from the `page-size` attribute (defaults to 10).
+   *
+   * @returns {number}
+   */
   get pageSize() {
     const val = Number(this.getAttribute('page-size'));
     return Number.isFinite(val) && val > 0 ? Math.floor(val) : 10;
   }
 
+  /**
+   * Sets the `page-size` attribute.
+   *
+   * @param {number} val
+   */
   set pageSize(val) {
     this.setAttribute('page-size', String(val));
   }
 
+  /**
+   * Serializes the currently filtered and sorted rows into an RFC 4180 CSV string.
+   *
+   * @returns {string}
+   */
   getCsv() {
     return toCsv(this._getProcessedRows(), this._resolveColumns());
   }
 
+  /**
+   * Generates CSV for the current view, dispatches a `djong-export` event, and triggers
+   * a browser file download when DOM download APIs are available.
+   *
+   * @param {string} [filename='table-export.csv']
+   * @returns {string} Generated CSV content.
+   */
   exportCsv(filename = 'table-export.csv') {
     const csv = this.getCsv();
     this.dispatchEvent(
@@ -273,6 +330,9 @@ export class DjongTable extends BaseElement {
     return csv;
   }
 
+  /**
+   * Synchronizes search input, export button, and table caption visibility from attributes.
+   */
   _syncToolbar() {
     if (!this._searchInput || !this._exportBtn) return;
     const searchable = this.getAttribute('searchable') !== 'false';
@@ -289,6 +349,11 @@ export class DjongTable extends BaseElement {
     }
   }
 
+  /**
+   * Returns explicit column definitions, or infers them from the first row's keys.
+   *
+   * @returns {Array<{ key: string, label: string, sortable?: boolean }>}
+   */
   _resolveColumns() {
     if (this._columns.length > 0) return this._columns;
     if (this._rows.length > 0 && this._rows[0] && typeof this._rows[0] === 'object') {
@@ -297,6 +362,11 @@ export class DjongTable extends BaseElement {
     return [];
   }
 
+  /**
+   * Applies the active search filter and sort order to the row dataset.
+   *
+   * @returns {Record<string, any>[]}
+   */
   _getProcessedRows() {
     const cols = this._resolveColumns();
     const keys = cols.map((c) => c.key);
@@ -307,6 +377,12 @@ export class DjongTable extends BaseElement {
     return result;
   }
 
+  /**
+   * Toggles ascending/descending sort for a column key, resets to page 1, re-renders,
+   * and dispatches a `djong-sort` event.
+   *
+   * @param {string} key
+   */
   _toggleSort(key) {
     if (this._sortKey === key) {
       this._sortDir = this._sortDir === 'asc' ? 'desc' : 'asc';
@@ -325,6 +401,9 @@ export class DjongTable extends BaseElement {
     );
   }
 
+  /**
+   * Dispatches a `djong-page` event with the current page number and page size.
+   */
   _emitPage() {
     this.dispatchEvent(
       new CustomEvent('djong-page', {
@@ -335,6 +414,9 @@ export class DjongTable extends BaseElement {
     );
   }
 
+  /**
+   * Renders the table header, current page of body rows, and pagination controls.
+   */
   render() {
     if (!this._theadRow || !this._tbody || typeof document === 'undefined') return;
     const cols = this._resolveColumns();
@@ -405,6 +487,11 @@ export class DjongTable extends BaseElement {
     this._nextBtn.disabled = paged.page >= paged.totalPages;
   }
 
+  /**
+   * Registers the `DjongTable` custom element if not already defined.
+   *
+   * @param {string} [tag=DjongTable.tagName]
+   */
   static define(tag = DjongTable.tagName) {
     if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
       customElements.define(tag, DjongTable);

@@ -116,10 +116,17 @@ const STYLES = `
 
 let toastSeq = 0;
 
+/**
+ * Accessible toast notification region custom element (`<djong-toast>`) supporting
+ * multiple screen positions, severity variants, auto-dismiss timers, and queue limits.
+ */
 export class DjongToast extends BaseElement {
   static tagName = 'djong-toast';
   static observedAttributes = ['position', 'max'];
 
+  /**
+   * Initializes the toast container shadow DOM, live region, and active item map.
+   */
   constructor() {
     super();
     if (typeof HTMLElement === 'undefined') return;
@@ -132,11 +139,23 @@ export class DjongToast extends BaseElement {
     this._region = this._root.querySelector('.region');
   }
 
+  /**
+   * Returns the maximum number of simultaneous visible toasts (defaults to 5).
+   *
+   * @returns {number}
+   */
   get max() {
     const parsed = Number(this.getAttribute('max'));
     return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 5;
   }
 
+  /**
+   * Displays a new toast notification, schedules auto-dismissal if `duration > 0`,
+   * and evicts the oldest toast when `max` is exceeded.
+   *
+   * @param {string | { title?: string, message?: string, variant?: 'info' | 'success' | 'warning' | 'error', duration?: number, dismissible?: boolean }} [options={}]
+   * @returns {{ id: string, dismiss: () => void }}
+   */
   push(options = {}) {
     const id = `djong-toast-${++toastSeq}`;
     if (!this._region || typeof document === 'undefined') {
@@ -203,6 +222,11 @@ export class DjongToast extends BaseElement {
     };
   }
 
+  /**
+   * Dismisses a toast by ID, clears its timer, removes its DOM node, and emits `djong-dismiss`.
+   *
+   * @param {string} id
+   */
   dismiss(id) {
     if (!this._items || !this._items.has(id)) return;
     const entry = this._items.get(id);
@@ -212,6 +236,9 @@ export class DjongToast extends BaseElement {
     this.dispatchEvent(new CustomEvent('djong-dismiss', { bubbles: true, composed: true, detail: { id } }));
   }
 
+  /**
+   * Dismisses all active toast notifications in this container.
+   */
   clear() {
     if (!this._items) return;
     for (const id of Array.from(this._items.keys())) {
@@ -219,6 +246,11 @@ export class DjongToast extends BaseElement {
     }
   }
 
+  /**
+   * Registers the `DjongToast` custom element if not already defined.
+   *
+   * @param {string} [tag=DjongToast.tagName]
+   */
   static define(tag = DjongToast.tagName) {
     if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
       customElements.define(tag, DjongToast);
@@ -258,7 +290,38 @@ export function toast(messageOrOptions, options = {}) {
   return host.push(payload);
 }
 
+/**
+ * Displays an informational toast notification.
+ *
+ * @param {string | Record<string, any>} message
+ * @param {Record<string, any>} [options={}]
+ * @returns {{ id: string, dismiss: () => void }}
+ */
 toast.info = (message, options = {}) => toast(message, { ...options, variant: 'info' });
+
+/**
+ * Displays a success toast notification.
+ *
+ * @param {string | Record<string, any>} message
+ * @param {Record<string, any>} [options={}]
+ * @returns {{ id: string, dismiss: () => void }}
+ */
 toast.success = (message, options = {}) => toast(message, { ...options, variant: 'success' });
+
+/**
+ * Displays a warning toast notification.
+ *
+ * @param {string | Record<string, any>} message
+ * @param {Record<string, any>} [options={}]
+ * @returns {{ id: string, dismiss: () => void }}
+ */
 toast.warning = (message, options = {}) => toast(message, { ...options, variant: 'warning' });
+
+/**
+ * Displays an error toast notification.
+ *
+ * @param {string | Record<string, any>} message
+ * @param {Record<string, any>} [options={}]
+ * @returns {{ id: string, dismiss: () => void }}
+ */
 toast.error = (message, options = {}) => toast(message, { ...options, variant: 'error' });

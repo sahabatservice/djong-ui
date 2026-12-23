@@ -62,10 +62,17 @@ const STYLES = `
 
 let tabUid = 0;
 
+/**
+ * Accessible tabs custom element (`<djong-tabs>`) supporting horizontal and vertical
+ * orientations, roving tabindex keyboard navigation, and slotted tab/panel pairs.
+ */
 export class DjongTabs extends BaseElement {
   static tagName = 'djong-tabs';
   static observedAttributes = ['value', 'orientation'];
 
+  /**
+   * Initializes the tabs shadow DOM, tab/panel slots, and click/keyboard event listeners.
+   */
   constructor() {
     super();
     if (typeof HTMLElement === 'undefined') return;
@@ -93,11 +100,22 @@ export class DjongTabs extends BaseElement {
     this._tablist.addEventListener('keydown', (event) => this._onKeyDown(event));
   }
 
+  /**
+   * Lifecycle hook invoked when the element is connected to the DOM.
+   * Synchronizes orientation and wires ARIA attributes for slotted tabs and panels.
+   */
   connectedCallback() {
     this._syncOrientation();
     this._setupTabs();
   }
 
+  /**
+   * Lifecycle hook invoked when an observed attribute changes.
+   *
+   * @param {string} name
+   * @param {string | null} oldValue
+   * @param {string | null} newValue
+   */
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue || !this._tablist) return;
     if (name === 'value') {
@@ -107,24 +125,49 @@ export class DjongTabs extends BaseElement {
     }
   }
 
+  /**
+   * Returns the active tab value from the `value` attribute.
+   *
+   * @returns {string}
+   */
   get value() {
     return this.getAttribute('value') || '';
   }
 
+  /**
+   * Sets the active tab `value` attribute.
+   *
+   * @param {string} val
+   */
   set value(val) {
     this.setAttribute('value', String(val));
   }
 
+  /**
+   * Returns all elements currently assigned to the `tab` slot.
+   *
+   * @returns {Element[]}
+   */
   getTabs() {
     if (!this._tabSlot) return [];
     return this._tabSlot.assignedElements({ flatten: true });
   }
 
+  /**
+   * Returns all elements currently assigned to the `panel` slot.
+   *
+   * @returns {Element[]}
+   */
   getPanels() {
     if (!this._panelSlot) return [];
     return this._panelSlot.assignedElements({ flatten: true });
   }
 
+  /**
+   * Selects a tab by numeric index or string key, updates `value`, and emits `djong-change`.
+   *
+   * @param {string | number} valueOrIndex
+   */
   select(valueOrIndex) {
     const tabs = this.getTabs();
     if (tabs.length === 0) return;
@@ -143,12 +186,19 @@ export class DjongTabs extends BaseElement {
     this._applySelection(targetIndex, true);
   }
 
+  /**
+   * Synchronizes the `aria-orientation` attribute on the tablist container.
+   */
   _syncOrientation() {
     if (!this._tablist) return;
     const orientation = this.getAttribute('orientation') === 'vertical' ? 'vertical' : 'horizontal';
     this._tablist.setAttribute('aria-orientation', orientation);
   }
 
+  /**
+   * Assigns IDs, ARIA roles, and `aria-controls`/`aria-labelledby` links between tabs and panels,
+   * then activates the initial tab.
+   */
   _setupTabs() {
     const tabs = this.getTabs();
     const panels = this.getPanels();
@@ -177,6 +227,12 @@ export class DjongTabs extends BaseElement {
     }
   }
 
+  /**
+   * Finds the tab matching `value` (falling back to index 0) and applies selection.
+   *
+   * @param {string | null} value
+   * @param {boolean} emit
+   */
   _activateByValue(value, emit) {
     const tabs = this.getTabs();
     if (tabs.length === 0) return;
@@ -184,6 +240,13 @@ export class DjongTabs extends BaseElement {
     this._applySelection(idx >= 0 ? idx : 0, emit);
   }
 
+  /**
+   * Updates `aria-selected`, `tabindex`, and panel `hidden` states for the given tab index,
+   * optionally dispatching a `djong-change` event.
+   *
+   * @param {number} activeIndex
+   * @param {boolean} emit
+   */
   _applySelection(activeIndex, emit) {
     const tabs = this.getTabs();
     const panels = this.getPanels();
@@ -215,6 +278,11 @@ export class DjongTabs extends BaseElement {
     }
   }
 
+  /**
+   * Handles tablist click events to select and focus the clicked tab.
+   *
+   * @param {MouseEvent} event
+   */
   _onClick(event) {
     const tabs = this.getTabs();
     const clicked = tabs.find((tab) => tab === event.target || tab.contains(event.target));
@@ -226,6 +294,11 @@ export class DjongTabs extends BaseElement {
     }
   }
 
+  /**
+   * Handles arrow, `Home`, and `End` keys to navigate between tabs according to orientation.
+   *
+   * @param {KeyboardEvent} event
+   */
   _onKeyDown(event) {
     const tabs = this.getTabs();
     if (tabs.length === 0) return;
@@ -252,6 +325,11 @@ export class DjongTabs extends BaseElement {
     }
   }
 
+  /**
+   * Registers the `DjongTabs` custom element if not already defined.
+   *
+   * @param {string} [tag=DjongTabs.tagName]
+   */
   static define(tag = DjongTabs.tagName) {
     if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
       customElements.define(tag, DjongTabs);

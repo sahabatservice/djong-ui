@@ -1,5 +1,7 @@
 # @djong/ui
 
+[![npm](https://img.shields.io/npm/v/%40djong%2Fui?style=flat-square&color=CB3837)](https://www.npmjs.com/package/@djong/ui)
+
 Zero-dependency, accessible, SSR-safe Web Components library and headless UI primitives built with standard ES modules.
 
 Read this documentation in [Bahasa Indonesia](./README.id.md).
@@ -14,6 +16,8 @@ Read this documentation in [Bahasa Indonesia](./README.id.md).
 - **TypeScript declarations**: Full `.d.ts` definitions included in `types/index.d.ts`.
 
 ## Installation
+
+Install from [npm](https://www.npmjs.com/package/@djong/ui):
 
 ```bash
 npm install @djong/ui

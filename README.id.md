@@ -1,5 +1,7 @@
 # @djong/ui
 
+[![npm](https://img.shields.io/npm/v/%40djong%2Fui?style=flat-square&color=CB3837)](https://www.npmjs.com/package/@djong/ui)
+
 Pustaka Web Components dan primitif UI headless tanpa dependensi eksternal, ramah aksesibilitas, dan aman untuk SSR dengan standar ES modules.
 
 Baca dokumentasi ini dalam [Bahasa Inggris](./README.md).
@@ -14,6 +16,8 @@ Baca dokumentasi ini dalam [Bahasa Inggris](./README.md).
 - **Deklarasi TypeScript**: Definisi tipe lengkap tersedia pada `types/index.d.ts`.
 
 ## Instalasi
+
+Instal dari [npm](https://www.npmjs.com/package/@djong/ui):
 
 ```bash
 npm install @djong/ui

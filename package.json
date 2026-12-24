@@ -1,6 +1,6 @@
 {
   "name": "@djong/ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency, accessible, SSR-safe Web Components UI library and headless primitives for Djong and standard web apps.",
   "type": "module",
   "main": "./src/index.js",
